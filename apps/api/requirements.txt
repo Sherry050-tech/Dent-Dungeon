@@ -11,3 +11,4 @@ PyJWT
 python-multipart
 pytest
 httpx
+tzdata

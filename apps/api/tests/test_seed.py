@@ -86,8 +86,9 @@ def test_remove_never_deletes_a_clinic_that_has_a_real_user(db, client):
         "temporary_password": "temp-password-1", "role": "doctor"})
     result = remove(db)
     assert result["clinics"] == 1 and len(result["kept"]) == 1  # only the other demo clinic was deleted
-    survivors = set(db.scalars(select(User.email)).all())
-    assert survivors == {"real.person@example.com"}  # demo users gone, the real one kept
+    survivors = {u.email: u.is_active for u in db.scalars(select(User)).all()}
+    assert survivors["real.person@example.com"] is True  # the real person is untouched
+    assert all(active is False for email, active in survivors.items() if email in DEMO_EMAILS)  # demo logins disabled
     assert count(db, Clinic) == 1
 
 

@@ -13,7 +13,7 @@ this database.
 import argparse
 import sys
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -21,6 +21,9 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.models.core import Clinic, ClinicSettings, User, UserRole
+from app.models.audit import AuditLog
+from app.models.catalog import TreatmentCatalog
+from app.models.patient import Patient
 
 DEMO_PASSWORD = "Demo-Pass-123"
 
@@ -89,7 +92,11 @@ def seed(db: Session) -> dict:
 
 
 def remove(db: Session) -> dict:
-    """Delete the demo users and their clinics. A clinic that also has a real user is left alone."""
+    """Delete the demo users and their clinics (with all their data).
+
+    A clinic that also has a real user is kept. Its demo users are only DEACTIVATED (never deleted,
+    because audit entries and records point at them), so nobody can log in with the demo password.
+    """
     removed = {"clinics": 0, "users": 0, "kept": []}
     clinic_ids = set(db.scalars(select(User.clinic_id).where(User.email.in_(DEMO_EMAILS))).all())
 
@@ -99,11 +106,13 @@ def remove(db: Session) -> dict:
         )
         if real_users:
             name = db.scalar(select(Clinic.name).where(Clinic.id == clinic_id))
-            removed["kept"].append(f"{name} (has {real_users} non-demo user(s); only its demo users were removed)")
-            result = db.execute(delete(User).where(User.clinic_id == clinic_id, User.email.in_(DEMO_EMAILS)))
+            result = db.execute(update(User).where(User.clinic_id == clinic_id, User.email.in_(DEMO_EMAILS))
+                                .values(is_active=False))
             removed["users"] += result.rowcount
+            removed["kept"].append(f"{name} (has {real_users} non-demo user(s); its demo users were deactivated, not deleted)")
             continue
-        db.execute(delete(ClinicSettings).where(ClinicSettings.clinic_id == clinic_id))
+        for model in (AuditLog, Patient, TreatmentCatalog, ClinicSettings):
+            db.execute(delete(model).where(model.clinic_id == clinic_id))
         removed["users"] += db.execute(delete(User).where(User.clinic_id == clinic_id)).rowcount
         db.execute(delete(Clinic).where(Clinic.id == clinic_id))
         removed["clinics"] += 1

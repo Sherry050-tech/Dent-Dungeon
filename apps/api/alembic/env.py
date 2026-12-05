@@ -14,7 +14,7 @@ from app.core.config import settings
 from app.core.database import Base
 
 # Import models so Alembic registers them for autogenerate
-from app.models.core import Clinic, User
+from app import models  # noqa: F401  (registers every table)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
