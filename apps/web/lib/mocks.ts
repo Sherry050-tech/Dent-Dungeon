@@ -21,7 +21,7 @@ import type {
   WorkingHours,
 } from "@/types/api";
 
-const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms));
+export const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms));
 
 type MockUser = User & { password: string };
 
@@ -77,11 +77,11 @@ function authResponse(u: MockUser): AuthResponse {
   };
 }
 
-function fail(fields: Record<string, string>): never {
+export function fail(fields: Record<string, string>): never {
   throw new ApiError(422, "VALIDATION_ERROR", "Validation failed", fields);
 }
 
-function current(): MockUser {
+export function current(): MockUser {
   const access = tokens.get()?.access ?? "";
   const id = access.startsWith("mock-access:") ? access.slice("mock-access:".length) : "";
   const u = users.find((x) => x.id === id);

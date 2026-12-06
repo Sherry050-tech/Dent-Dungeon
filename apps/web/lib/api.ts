@@ -1,4 +1,4 @@
-// lib/api.ts
+// lib/api.ts  (updated for Phase 2: ApiError now carries the optional `data` object)
 import { tokens } from "./tokens";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL!;
@@ -8,7 +8,8 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
-    public fields: Record<string, string> = {}
+    public fields: Record<string, string> = {},
+    public data?: unknown // extra info, e.g. { matches: [...] } or { conflicts: [...] }
   ) {
     super(message);
   }
@@ -82,7 +83,8 @@ export async function api<T>(
       res.status,
       data.code ?? "UNKNOWN",
       data.detail ?? "Something went wrong",
-      data.fields ?? {}
+      data.fields ?? {},
+      data.data
     );
   }
   return data as T;
