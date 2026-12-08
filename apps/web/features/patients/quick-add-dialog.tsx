@@ -1,4 +1,4 @@
-// features/patients/quick-add-dialog.tsx
+// features/patients/quick-add-dialog.tsx  (updated: optional onCreated, used by the booking dialog)
 // Fast registration: first name, last name, phone, date of birth. Target: under 60 seconds.
 "use client";
 
@@ -24,15 +24,18 @@ import { FieldError, FormBanner } from "@/components/ui/form-feedback";
 import { DuplicateDialog } from "./duplicate-dialog";
 import { quickAddSchema, toCreateInput, type QuickAddValues } from "./schemas";
 import { useCreatePatientFlow } from "./use-create-flow";
+import type { Patient } from "@/types/api";
 
 const FIELDS = ["first_name", "last_name", "phone", "date_of_birth"] as const;
 
 function QuickAddForm({
   onClose,
   onMoreDetails,
+  onCreated,
 }: {
   onClose: () => void;
-  onMoreDetails: (values: QuickAddValues) => void;
+  onMoreDetails?: (values: QuickAddValues) => void;
+  onCreated?: (patient: Patient) => void;
 }) {
   const router = useRouter();
   const [banner, setBanner] = useState<string | null>(null);
@@ -40,7 +43,8 @@ function QuickAddForm({
   const flow = useCreatePatientFlow((patient) => {
     toast.success("Patient added");
     onClose();
-    router.push(`/patients/${patient.id}`);
+    if (onCreated) onCreated(patient);
+    else router.push(`/patients/${patient.id}`);
   });
 
   const {
@@ -131,14 +135,18 @@ function QuickAddForm({
         </div>
 
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => onMoreDetails(getValues())}
-            disabled={isSubmitting}
-          >
-            Add more details
-          </Button>
+          {onMoreDetails ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => onMoreDetails(getValues())}
+              disabled={isSubmitting}
+            >
+              Add more details
+            </Button>
+          ) : (
+            <span />
+          )}
           <div className="flex gap-2">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
               Cancel
@@ -169,10 +177,12 @@ export function QuickAddDialog({
   open,
   onOpenChange,
   onMoreDetails,
+  onCreated,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onMoreDetails: (values: QuickAddValues) => void;
+  onMoreDetails?: (values: QuickAddValues) => void;
+  onCreated?: (patient: Patient) => void; // when given, the dialog does not navigate to the profile
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -188,6 +198,7 @@ export function QuickAddDialog({
           <QuickAddForm
             onClose={() => onOpenChange(false)}
             onMoreDetails={onMoreDetails}
+            onCreated={onCreated}
           />
         )}
       </DialogContent>

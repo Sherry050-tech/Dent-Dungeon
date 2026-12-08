@@ -1,6 +1,8 @@
 // lib/mocks-patients.ts
 // In-memory fake patients, matching Part 5.2 of the Phase 2 plan.
 // Needs three exports added to lib/mocks.ts: delay, fail, current (see instructions).
+import { allAppointments } from "./mocks-appointments";
+import { mockListTreatments } from "./mocks-treatments";
 import { ApiError } from "./api";
 import { current, delay, fail } from "./mocks";
 import type {
@@ -59,7 +61,7 @@ function seedFor(clinicId: string): MockPatient[] {
   }));
 }
 
-function patientsOf(clinicId: string): MockPatient[] {
+export function patientsOf(clinicId: string): MockPatient[] {
   if (!store.has(clinicId)) store.set(clinicId, seedFor(clinicId));
   return store.get(clinicId)!;
 }
@@ -263,9 +265,21 @@ export async function mockDeletePatient(id: string): Promise<void> {
 
 export async function mockGetPatientSummary(id: string): Promise<PatientSummary> {
   await delay();
-  return {
-    patient: strip(findOwn(id)),
-    upcoming_appointments: [], // filled in by the appointment mocks (F11)
-    active_treatments: [], // filled in by the treatment mocks (F12)
-  };
+  const me = current();
+  const patient = strip(findOwn(id));
+  const now = Date.now();
+  const upcoming = allAppointments(me.clinic_id)
+    .filter(
+      (a) =>
+        a.patient.id === id &&
+        new Date(a.end_time).getTime() >= now &&
+        (a.status === "scheduled" || a.status === "confirmed")
+    )
+    .sort((a, b) => a.start_time.localeCompare(b.start_time))
+    .slice(0, 5);
+  const active = (await mockListTreatments(id)).filter(
+    (t) => t.status === "planned" || t.status === "in_progress"
+  );
+  return { patient, upcoming_appointments: upcoming, active_treatments: active };
 }
+

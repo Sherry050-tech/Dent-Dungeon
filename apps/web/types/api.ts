@@ -250,3 +250,105 @@ export interface AuditEntry {
   entity_id: string | null;
   details: { fields?: string[]; from?: string; to?: string } | null;
 }
+// APPEND this whole block to the bottom of types/api.ts  (after the F8 block)
+
+export interface AppointmentFilters {
+  from?: string; // ISO datetime with zone
+  to?: string;
+  doctor_id?: string;
+  patient_id?: string;
+  status?: AppointmentStatus;
+  page?: number;
+  limit?: number;
+}
+
+export interface CreateAppointmentInput {
+  patient_id: string;
+  doctor_id: string;
+  start_time: string;
+  end_time: string;
+  reason?: string | null;
+  notes?: string | null;
+}
+
+export interface UpdateAppointmentInput {
+  start_time?: string;
+  end_time?: string;
+  doctor_id?: string;
+  reason?: string | null;
+  notes?: string | null;
+  status?: AppointmentStatus;
+}
+
+// data.conflicts of a 409 APPOINTMENT_CONFLICT. The patient name key is not fixed in the
+// contract yet, so the UI reads either patient_name or patient.
+export interface AppointmentConflict {
+  id: string;
+  start_time: string;
+  end_time: string;
+  patient_name?: string;
+  patient?: string | { first_name: string; last_name: string };
+}
+
+export interface Availability {
+  date: string;
+  timezone: string;
+  closed: boolean;
+  slots: { start_time: string; end_time: string }[];
+}
+
+export interface CatalogFilters {
+  search?: string;
+  category?: string;
+  is_active?: boolean;
+  page?: number;
+  limit?: number;
+}
+
+export interface CatalogInput {
+  code: string;
+  name: string;
+  default_price: string;
+  category?: string | null;
+  description?: string | null;
+  default_duration_min?: number | null;
+  is_active?: boolean;
+}
+export type UpdateCatalogInput = Partial<CatalogInput>;
+
+export interface StarterPackResult {
+  created: number;
+  skipped: number;
+}
+
+export interface CreateTreatmentInput {
+  catalog_id: string;
+  doctor_id: string;
+  tooth_number?: number | null;
+  surfaces?: string | null;
+  price?: string;
+  discount?: string;
+  appointment_id?: string | null;
+  notes?: string | null;
+}
+
+export interface UpdateTreatmentInput {
+  status?: TreatmentStatus;
+  price?: string;
+  discount?: string;
+  doctor_id?: string;
+  tooth_number?: number | null;
+  surfaces?: string | null;
+  appointment_id?: string | null;
+  notes?: string | null;
+}
+
+export interface AuditFilters {
+  user_id?: string;
+  entity_type?: string;
+  action?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  limit?: number;
+}
