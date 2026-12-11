@@ -1,7 +1,13 @@
-// lib/permissions.ts
+// lib/permissions.ts  (updated for Phase 2: matches Part 5.8 of the plan)
 import type { User } from "@/types/api";
 
-export type Action = "staff.manage" | "settings.edit";
+export type Action =
+  | "staff.manage"
+  | "settings.edit"
+  | "patients.delete"
+  | "catalog.edit"
+  | "treatments.write"
+  | "audit.view";
 
 // Mirrors the backend. The server enforces it too; this only decides what the UI shows.
 export function can(user: User | null | undefined, action: Action): boolean {
@@ -9,8 +15,24 @@ export function can(user: User | null | undefined, action: Action): boolean {
   switch (action) {
     case "staff.manage":
     case "settings.edit":
+    case "patients.delete":
+    case "catalog.edit":
+    case "audit.view":
       return user.role === "admin";
+    case "treatments.write":
+      // admin, doctor, or anyone flagged as a practitioner. Receptionists are read only.
+      return user.role === "admin" || user.role === "doctor" || user.is_practitioner;
   }
+}
+
+/** Admin and receptionist edit any appointment; a doctor only their own. */
+export function canEditAppointment(
+  user: User | null | undefined,
+  appointment: { doctor: { id: string } }
+): boolean {
+  if (!user) return false;
+  if (user.role === "admin" || user.role === "receptionist") return true;
+  return appointment.doctor.id === user.id;
 }
 
 // "Can treat patients" = a doctor, or anyone flagged is_practitioner (for example a solo owner).

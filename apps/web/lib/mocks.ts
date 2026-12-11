@@ -21,7 +21,7 @@ import type {
   WorkingHours,
 } from "@/types/api";
 
-const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms));
+export const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms));
 
 type MockUser = User & { password: string };
 
@@ -45,12 +45,12 @@ const clinics = new Map<string, Clinic>([
   ["clinic-2", { id: "clinic-2", name: "Smile Care Clinic (Demo)", address: null, phone: null }],
 ]);
 
-const prefs = new Map<string, Preferences>([
+export const prefs = new Map<string, Preferences>([
   ["clinic-1", defaultPreferences()],
   ["clinic-2", defaultPreferences()],
 ]);
 
-const users: MockUser[] = [
+export const users: MockUser[] = [
   { id: "u-1", clinic_id: "clinic-1", first_name: "Sara", last_name: "Ahmed", email: "demo.owner@example.com", role: "admin", is_practitioner: true, is_active: true, password: DEMO_PASSWORD },
   { id: "u-2", clinic_id: "clinic-1", first_name: "Imran", last_name: "Qureshi", email: "demo.doctor@example.com", role: "doctor", is_practitioner: true, is_active: true, password: DEMO_PASSWORD },
   { id: "u-3", clinic_id: "clinic-1", first_name: "Hina", last_name: "Shah", email: "demo.reception@example.com", role: "receptionist", is_practitioner: false, is_active: true, password: DEMO_PASSWORD },
@@ -77,11 +77,11 @@ function authResponse(u: MockUser): AuthResponse {
   };
 }
 
-function fail(fields: Record<string, string>): never {
+export function fail(fields: Record<string, string>): never {
   throw new ApiError(422, "VALIDATION_ERROR", "Validation failed", fields);
 }
 
-function current(): MockUser {
+export function current(): MockUser {
   const access = tokens.get()?.access ?? "";
   const id = access.startsWith("mock-access:") ? access.slice("mock-access:".length) : "";
   const u = users.find((x) => x.id === id);
