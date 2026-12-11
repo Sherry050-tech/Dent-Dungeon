@@ -4,6 +4,7 @@ import uuid
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from app.services import audit_service
 
 from app.core.errors import ApiError
 from app.core.security import hash_password
@@ -47,11 +48,11 @@ def list_practitioners(db: Session, clinic_id: uuid.UUID) -> list[User]:
     ).all())
 
 
-def create_user(db: Session, clinic_id: uuid.UUID, data: UserCreateIn) -> User:
+def create_user(db: Session, actor: User, data: UserCreateIn) -> User:
     if db.scalar(select(User.id).where(User.email == data.email.lower())) is not None:
         raise _EMAIL_TAKEN
     user = User(
-        clinic_id=clinic_id,  # always the admin's own clinic, never taken from the request
+        clinic_id=actor.clinic_id,  # always the admin's own clinic, never taken from the request
         email=data.email.lower(),
         hashed_password=hash_password(data.temporary_password),
         first_name=data.first_name,
@@ -62,6 +63,8 @@ def create_user(db: Session, clinic_id: uuid.UUID, data: UserCreateIn) -> User:
     )
     db.add(user)
     try:
+        db.flush()
+        audit_service.record(db, actor, "user.create", "user", user.id, {"role": data.role.value})
         db.commit()
     except IntegrityError:  # same email created twice at the same moment
         db.rollback()
@@ -70,7 +73,8 @@ def create_user(db: Session, clinic_id: uuid.UUID, data: UserCreateIn) -> User:
     return user
 
 
-def update_user(db: Session, clinic_id: uuid.UUID, user_id: uuid.UUID, data: UserUpdateIn) -> User:
+def update_user(db: Session, actor: User, user_id: uuid.UUID, data: UserUpdateIn) -> User:
+    clinic_id = actor.clinic_id
     changes = data.model_dump(exclude_unset=True)
 
     # Lock this clinic's active admins first, so two admins demoting each other at the
@@ -88,6 +92,8 @@ def update_user(db: Session, clinic_id: uuid.UUID, user_id: uuid.UUID, data: Use
 
     for field, value in changes.items():
         setattr(user, field, value)
+    if changes:
+        audit_service.record(db, actor, "user.update", "user", user.id, {"fields": sorted(changes)})
     db.commit()
     db.refresh(user)
     return user

@@ -39,7 +39,7 @@ def list_doctors(user: CurrentUser, db: Session = Depends(get_db)):
 
 @router.post("", response_model=UserOut, status_code=201)
 def create_user(payload: UserCreateIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
-    return user_service.create_user(db, admin.clinic_id, payload)
+   return user_service.create_user(db, admin, payload)
 
 
 @router.get("/{user_id}", response_model=UserOut)
@@ -51,4 +51,4 @@ def get_user(user_id: uuid.UUID, current: CurrentUser, db: Session = Depends(get
 
 @router.patch("/{user_id}", response_model=UserOut)
 def update_user(user_id: uuid.UUID, payload: UserUpdateIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
-    return user_service.update_user(db, admin.clinic_id, user_id, payload)
+    return user_service.update_user(db, admin, user_id, payload)

@@ -1,6 +1,7 @@
 """Business rules for registration, login, token refresh and password change."""
 import uuid
 from datetime import datetime, timezone
+from app.services import audit_service
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -73,6 +74,7 @@ def authenticate(db: Session, email: str, password: str) -> User:
     if not user.is_active:
         raise ApiError(403, "ACCOUNT_INACTIVE", "This account has been deactivated. Contact your clinic administrator.")
     user.last_login_at = datetime.now(timezone.utc)
+    audit_service.record(db, user, "auth.login", "user", user.id)
     db.commit()
     db.refresh(user)
     return user

@@ -1,7 +1,7 @@
-"""One error format for the whole API: {"detail": str, "code": str, "fields"?: {name: message}}.
+"""One error format for the whole API: {"detail": str, "code": str, "fields"?: {name: message}, "data"?: {...}}.
 
 Raise ``ApiError`` from services and dependencies. Never raise FastAPI's HTTPException
-directly, so the frontend can always rely on ``code`` and ``fields``.
+directly, so the frontend can always rely on ``code``, ``fields`` and ``data``.
 """
 import logging
 
@@ -26,18 +26,22 @@ _STATUS_CODES = {
 
 
 class ApiError(Exception):
-    def __init__(self, status_code: int, code: str, detail: str, fields: dict[str, str] | None = None):
+    def __init__(self, status_code: int, code: str, detail: str, fields: dict[str, str] | None = None,
+                 data: dict | None = None):
         super().__init__(detail)
         self.status_code = status_code
         self.code = code
         self.detail = detail
         self.fields = fields
+        self.data = data
 
 
-def _body(detail: str, code: str, fields: dict[str, str] | None = None) -> dict:
+def _body(detail: str, code: str, fields: dict[str, str] | None = None, data: dict | None = None) -> dict:
     body = {"detail": detail, "code": code}
     if fields:
         body["fields"] = fields
+    if data:
+        body["data"] = data
     return body
 
 
@@ -52,6 +56,20 @@ def _friendly(err: dict) -> str:
         return f"Must be at least {ctx.get('min_length')} characters"
     if kind == "string_too_long":
         return f"Must be at most {ctx.get('max_length')} characters"
+    if kind == "timezone_aware":
+        return "Include a time zone, for example 2026-11-02T09:00:00+05:00"
+    if kind == "decimal_max_places":
+        return f"Use at most {ctx.get('decimal_places')} decimal places"
+    if kind in ("decimal_max_digits", "decimal_whole_digits"):
+        return "That number is too large"
+    if kind == "greater_than_equal":
+        return f"Must be at least {ctx.get('ge')}"
+    if kind == "less_than_equal":
+        return f"Must be at most {ctx.get('le')}"
+    if kind.startswith("date") or kind.startswith("datetime"):
+        return "Use a valid date, for example 2026-11-02"
+    if kind in ("enum", "literal_error"):
+        return "Choose one of the allowed values"
     message = str(err.get("msg", "Invalid value")).removeprefix("Value error, ")
     if "email address" in message.lower():
         return "Enter a valid email address"
@@ -73,7 +91,7 @@ def install_error_handlers(app: FastAPI) -> None:
     async def api_error_handler(request: Request, exc: ApiError):
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
         return JSONResponse(status_code=exc.status_code, headers=headers,
-                            content=_body(exc.detail, exc.code, exc.fields))
+                            content=_body(exc.detail, exc.code, exc.fields, exc.data))
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request: Request, exc: RequestValidationError):
