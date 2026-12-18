@@ -352,3 +352,96 @@ export interface AuditFilters {
   page?: number;
   limit?: number;
 }
+// APPEND this whole block to the bottom of types/api.ts  (Phase 3: dental chart and tooth cases, Part 3 and 4.1-4.2)
+
+export type ToothCondition =
+  | "healthy"
+  | "cavity"
+  | "filled"
+  | "crown"
+  | "root_canal"
+  | "extracted"
+  | "missing"
+  | "implant"
+  | "bridge"
+  | "fractured"
+  | "impacted"
+  | "other";
+
+// One row of GET /patients/{id}/dental-chart: the latest entry for that tooth, or condition null if untouched.
+export interface ChartTooth {
+  tooth_number: number;
+  condition: ToothCondition | null;
+  surface: string | null;
+  recorded_at: string | null;
+}
+
+export interface DentalChartEntry {
+  id: string;
+  patient_id: string;
+  tooth_case_id: string | null;
+  tooth_number: number;
+  surface: string | null; // M O D B L I, or null = whole tooth
+  condition: ToothCondition;
+  notes: string | null;
+  recorded_by: PersonRef;
+  recorded_at: string;
+}
+
+export interface CreateChartEntryInput {
+  tooth_number: number;
+  surface?: string | null;
+  condition: ToothCondition;
+  notes?: string | null;
+  tooth_case_id?: string | null;
+}
+
+export type ToothCaseStatus = "open" | "in_progress" | "resolved" | "closed";
+
+export interface ToothCase {
+  id: string;
+  patient_id: string;
+  tooth_number: number;
+  title: string;
+  status: ToothCaseStatus;
+  diagnosis_notes: string | null;
+  treatment_plan: string | null;
+  created_by: PersonRef;
+  created_at: string;
+  updated_at: string;
+  closed_at: string | null;
+}
+
+// Images arrive in F19; the case detail already carries a minimal reference for the timeline.
+export interface CaseImageRef {
+  id: string;
+  image_type: string;
+  taken_at: string | null;
+  notes: string | null;
+  thumbnail_url?: string | null;
+}
+
+export interface ToothCaseDetail extends ToothCase {
+  chart_entries: DentalChartEntry[];
+  treatments: PatientTreatment[];
+  images: CaseImageRef[];
+}
+
+export interface CreateToothCaseInput {
+  tooth_number: number;
+  title: string;
+  diagnosis_notes?: string | null;
+  treatment_plan?: string | null;
+}
+
+export interface UpdateToothCaseInput {
+  title?: string;
+  status?: ToothCaseStatus;
+  diagnosis_notes?: string | null;
+  treatment_plan?: string | null;
+}
+
+export interface ToothCaseFilters {
+  tooth_number?: number;
+  status?: ToothCaseStatus;
+}

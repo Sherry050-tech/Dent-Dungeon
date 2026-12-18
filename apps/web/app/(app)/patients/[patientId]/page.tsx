@@ -13,6 +13,7 @@ import { DeletePatientDialog } from "@/features/patients/delete-dialog";
 import { OverviewTab } from "@/features/patients/overview-tab";
 import { PatientFormSheet } from "@/features/patients/patient-form-sheet";
 import { getPatientSummary } from "@/features/patients/api";
+import { ChartTab } from "@/features/chart/chart-tab";
 import { TreatmentsTab } from "@/features/treatments/treatments-tab";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { key: "overview", label: "Overview" },
+  { key: "chart", label: "Dental chart" },
   { key: "appointments", label: "Appointments" },
   { key: "treatments", label: "Treatments" },
 ] as const;
@@ -107,7 +109,7 @@ function ProfileScreen() {
 
       <AllergyBanner allergies={p.allergies} />
 
-      <div role="tablist" aria-label="Patient sections" className="mb-5 flex gap-1 border-b border-border">
+      <div role="tablist" aria-label="Patient sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-border">
         {TABS.map((t) => (
           <Link
             key={t.key}
@@ -117,7 +119,7 @@ function ProfileScreen() {
             replace
             scroll={false}
             className={cn(
-              "-mb-px border-b-2 px-4 py-2 text-sm font-medium",
+              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium",
               tab === t.key
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
@@ -129,6 +131,7 @@ function ProfileScreen() {
       </div>
 
       {tab === "overview" && <OverviewTab summary={q.data} />}
+      {tab === "chart" && <ChartTab patientId={p.id} />}
       {tab === "appointments" && (
         <PatientAppointmentsTab patientId={p.id} onBook={() => router.push(`/appointments?patient=${p.id}`)} />
       )}
