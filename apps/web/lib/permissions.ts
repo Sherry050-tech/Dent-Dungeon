@@ -1,4 +1,4 @@
-// lib/permissions.ts  (updated for Phase 2: matches Part 5.8 of the plan)
+// lib/permissions.ts  (Phase 2 + Phase 3)
 import type { User } from "@/types/api";
 
 export type Action =
@@ -7,7 +7,9 @@ export type Action =
   | "patients.delete"
   | "catalog.edit"
   | "treatments.write"
-  | "audit.view";
+  | "audit.view"
+  | "chart.write"
+  | "cases.write";
 
 // Mirrors the backend. The server enforces it too; this only decides what the UI shows.
 export function can(user: User | null | undefined, action: Action): boolean {
@@ -20,8 +22,12 @@ export function can(user: User | null | undefined, action: Action): boolean {
     case "audit.view":
       return user.role === "admin";
     case "treatments.write":
+    case "chart.write":
       // admin, doctor, or anyone flagged as a practitioner. Receptionists are read only.
       return user.role === "admin" || user.role === "doctor" || user.is_practitioner;
+    case "cases.write":
+      // the contract says admin and doctor
+      return user.role === "admin" || user.role === "doctor";
   }
 }
 
