@@ -119,4 +119,3 @@ export function WorkingHoursCard({ hours, canEdit }: { hours: WorkingHours; canE
     </SettingsCard>
   );
 }
-Test-Path apps/web/lib/mocks-dashboard.ts
