@@ -8,6 +8,8 @@ from sqlalchemy.dialects.postgresql import UUID
 
 from app.core.database import Base
 from app.models.types import UTCDateTime
+from sqlalchemy import (CheckConstraint, Column, Enum, ForeignKey, ForeignKeyConstraint, Index, Numeric,
+                        SmallInteger, String, Text)
 
 
 class TreatmentStatus(str, enum.Enum):
@@ -38,6 +40,7 @@ class PatientTreatment(Base):
         ForeignKeyConstraint(["clinic_id", "appointment_id"], ["appointments.clinic_id", "appointments.id"], name="fk_pt_clinic_appointment"),
         Index("ix_pt_clinic_patient_status", "clinic_id", "patient_id", "status"),
         Index("ix_pt_clinic_patient_tooth", "clinic_id", "patient_id", "tooth_number"),
+        ForeignKeyConstraint(["clinic_id", "tooth_case_id"], ["tooth_cases.clinic_id", "tooth_cases.id"], name="fk_pt_clinic_case"),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -55,3 +58,4 @@ class PatientTreatment(Base):
     performed_at = Column(UTCDateTime, nullable=True)
     created_at = Column(UTCDateTime, nullable=False, default=_now)
     updated_at = Column(UTCDateTime, nullable=False, default=_now, onupdate=_now)
+    tooth_case_id = Column(UUID(as_uuid=True), nullable=True)
