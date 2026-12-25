@@ -1,4 +1,4 @@
-// lib/api.ts  (updated for Phase 2: ApiError now carries the optional `data` object)
+// lib/api.ts  (Phase 3: multipart uploads and authenticated file downloads)
 import { tokens } from "./tokens";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL!;
@@ -42,50 +42,54 @@ async function refreshTokens(): Promise<boolean> {
   return true;
 }
 
-export async function api<T>(
-  path: string,
-  init: RequestInit = {},
-  retried = false
-): Promise<T> {
+// Shared by api() and apiBlob(): one fetch with the Bearer token, one refresh-and-retry on TOKEN_EXPIRED.
+async function request(path: string, init: RequestInit, retried = false): Promise<Response> {
   const t = tokens.get();
+  const isForm = typeof FormData !== "undefined" && init.body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        // For FormData the browser must set Content-Type itself (it adds the multipart boundary).
+        ...(isForm ? {} : { "Content-Type": "application/json" }),
         ...(t ? { Authorization: `Bearer ${t.access}` } : {}),
         ...init.headers,
       },
     });
   } catch {
-    throw new ApiError(
-      0,
-      "NETWORK_ERROR",
-      "Cannot reach the server. Check your connection."
-    );
+    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Check your connection.");
   }
 
+  if (res.ok) return res;
+
+  const data = await res.clone().json().catch(() => ({}));
+  if (res.status === 401 && data.code === "TOKEN_EXPIRED" && !retried) {
+    refreshing ??= refreshTokens().finally(() => {
+      refreshing = null;
+    });
+    if (await refreshing) return request(path, init, true);
+  }
+  if (res.status === 401 && data.code !== "INVALID_CREDENTIALS") {
+    onUnauthorized?.();
+  }
+  throw new ApiError(
+    res.status,
+    data.code ?? "UNKNOWN",
+    data.detail ?? "Something went wrong",
+    data.fields ?? {},
+    data.data
+  );
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await request(path, init);
   if (res.status === 204) return undefined as T;
-  const data = await res.json().catch(() => ({}));
+  return (await res.json().catch(() => ({}))) as T;
+}
 
-  if (!res.ok) {
-    if (res.status === 401 && data.code === "TOKEN_EXPIRED" && !retried) {
-      refreshing ??= refreshTokens().finally(() => {
-        refreshing = null;
-      });
-      if (await refreshing) return api<T>(path, init, true);
-    }
-    if (res.status === 401 && data.code !== "INVALID_CREDENTIALS") {
-      onUnauthorized?.();
-    }
-    throw new ApiError(
-      res.status,
-      data.code ?? "UNKNOWN",
-      data.detail ?? "Something went wrong",
-      data.fields ?? {},
-      data.data
-    );
-  }
-  return data as T;
+// Authenticated file download (documents and images are never public URLs).
+export async function apiBlob(path: string): Promise<Blob> {
+  const res = await request(path, { headers: { Accept: "*/*" } });
+  return res.blob();
 }

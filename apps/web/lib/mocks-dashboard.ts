@@ -2,6 +2,7 @@
 // Fake dashboard summary (Part 5.6), computed from the other mocks, in the clinic's time zone.
 import { current, delay, prefs } from "./mocks";
 import { allAppointments } from "./mocks-appointments";
+import { billingFigures } from "./mocks-billing";
 import { patientsOf } from "./mocks-patients";
 import { addDaysKey, dateKeyInTz, startOfDayUtc } from "./tz";
 import type { DashboardSummary } from "@/types/api";
@@ -56,7 +57,8 @@ export async function mockDashboardSummary(): Promise<DashboardSummary> {
     },
     upcoming_appointments: upcoming,
     recent_patients: recent,
-    revenue: null,
-    outstanding_balance: null,
+    // Doctors do not see money (Phase 2 money-visibility rule). Admin and receptionist see real figures.
+    revenue: me.role === "doctor" ? null : billingFigures(me.clinic_id).revenue,
+    outstanding_balance: me.role === "doctor" ? null : billingFigures(me.clinic_id).outstanding,
   };
 }

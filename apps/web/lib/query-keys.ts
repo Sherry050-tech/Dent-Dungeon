@@ -1,4 +1,4 @@
-// lib/query-keys.ts  (updated for Phase 2)
+// lib/query-keys.ts  (Phase 1 + 2 + 3, complete)
 // All TanStack Query keys live here. After a mutation, invalidate the matching key.
 import type { PatientFilters, StaffFilters } from "@/types/api";
 
@@ -26,4 +26,26 @@ export const queryKeys = {
   treatments: (patientId: string) => ["treatments", patientId] as const,
   dashboard: ["dashboard"] as const,
   audit: (filters: object = {}) => ["audit", filters] as const,
+
+  // Phase 3: dental chart and cases
+  dentalChart: (patientId: string) => ["dental-chart", patientId] as const,
+  chartHistory: (patientId: string, tooth?: number) =>
+    ["chart-history", patientId, tooth ?? "all"] as const,
+  toothCases: (patientId: string, filters: object = {}) =>
+    ["tooth-cases", patientId, filters] as const,
+  toothCase: (patientId: string, caseId: string) =>
+    ["tooth-case", patientId, caseId] as const,
+
+  // Phase 3: documents and images
+  documents: (patientId: string, filters: object = {}) => ["documents", patientId, filters] as const,
+  documentsAll: (patientId: string) => ["documents", patientId] as const,
+  images: (patientId: string, filters: object = {}) => ["images", patientId, filters] as const,
+  imagesAll: (patientId: string) => ["images", patientId] as const,
+  imageBlob: (imageId: string) => ["image-blob", imageId] as const,
+
+  // Phase 3: billing
+  invoices: (filters: object = {}) => ["invoices", filters] as const,
+  invoicesAll: ["invoices"] as const,
+  invoice: (id: string) => ["invoice", id] as const,
+  unbilled: (patientId: string) => ["unbilled", patientId] as const,
 };

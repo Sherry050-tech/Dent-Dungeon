@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, CalendarClock, CalendarDays, UserPlus } from "lucide-react";
+import { Banknote, CalendarCheck, CalendarClock, CalendarDays, UserPlus, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -55,6 +55,14 @@ export default function DashboardPage() {
             <StatCard label="Remaining" value={q.data.today.appointments_remaining} icon={CalendarClock} />
             <StatCard label="New patients today" value={q.data.today.new_patients} icon={UserPlus} />
           </div>
+
+          {/* F21: real money cards. The server sends null to doctors, so the cards are left out entirely (no dash). */}
+          {q.data.revenue !== null && q.data.outstanding_balance !== null && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <StatCard label="Revenue today" value={fmt.money(q.data.revenue)} note="Payments received today" icon={Banknote} />
+              <StatCard label="Outstanding balance" value={fmt.money(q.data.outstanding_balance)} note="Unpaid on issued invoices" icon={Wallet} />
+            </div>
+          )}
 
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
             <section className="rounded-xl border border-border bg-card p-5 shadow-sm lg:col-span-2">
