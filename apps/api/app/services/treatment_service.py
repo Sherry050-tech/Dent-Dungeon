@@ -39,8 +39,8 @@ def to_out(db: Session, t: PatientTreatment) -> dict:
     catalog = db.get(TreatmentCatalog, t.catalog_id)
     doctor = db.get(User, t.doctor_id)
     return {"id": t.id, "patient_id": t.patient_id, "catalog": catalog, "doctor": doctor,
-            "appointment_id": t.appointment_id, "tooth_number": t.tooth_number, "surfaces": t.surfaces,
-            "status": t.status, "price": t.price, "discount": t.discount, "net_price": _net(t),
+            "appointment_id": t.appointment_id, "tooth_case_id": t.tooth_case_id, "tooth_number": t.tooth_number,
+            "surfaces": t.surfaces, "status": t.status, "price": t.price, "discount": t.discount, "net_price": _net(t),
             "notes": t.notes, "performed_at": t.performed_at, "created_at": t.created_at}
 
 
@@ -75,13 +75,21 @@ def create_treatment(db: Session, user: User, patient_id: uuid.UUID, data: Treat
         if appt is None:
             raise ApiError(422, "VALIDATION_ERROR", "Validation error", {"appointment_id": "Appointment not found for this patient"})
 
+    if data.tooth_case_id is not None:
+        from app.models.tooth_case import ToothCase
+        case = db.scalar(select(ToothCase).where(ToothCase.id == data.tooth_case_id, ToothCase.clinic_id == user.clinic_id,
+                                                 ToothCase.patient_id == patient_id))
+        if case is None:
+            raise ApiError(422, "VALIDATION_ERROR", "Validation error", {"tooth_case_id": "Case not found for this patient"})
+
     price = data.price if data.price is not None else catalog.default_price
     if data.discount > price:
         raise ApiError(422, "VALIDATION_ERROR", "Validation error", {"discount": "Cannot exceed the price"})
 
     t = PatientTreatment(clinic_id=user.clinic_id, patient_id=patient_id, catalog_id=data.catalog_id,
-                        appointment_id=data.appointment_id, doctor_id=data.doctor_id, tooth_number=data.tooth_number,
-                        surfaces=data.surfaces, price=price, discount=data.discount, notes=data.notes)
+                        appointment_id=data.appointment_id, tooth_case_id=data.tooth_case_id, doctor_id=data.doctor_id,
+                        tooth_number=data.tooth_number, surfaces=data.surfaces, price=price, discount=data.discount,
+                        notes=data.notes)
     db.add(t)
     db.flush()
     audit_service.record(db, user, "treatment.create", "treatment", t.id, {"catalog_code": catalog.code})
@@ -117,7 +125,7 @@ def update_treatment(db: Session, user: User, treatment_id: uuid.UUID, data: Tre
     if discount > price:
         raise ApiError(422, "VALIDATION_ERROR", "Validation error", {"discount": "Cannot exceed the price"})
 
-    for field in ("doctor_id", "appointment_id", "tooth_number", "surfaces", "price", "discount", "notes"):
+    for field in ("doctor_id", "appointment_id", "tooth_case_id", "tooth_number", "surfaces", "price", "discount", "notes"):
         if field in changes:
             setattr(t, field, changes[field])
             fields_changed.append(field)

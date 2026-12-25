@@ -14,6 +14,11 @@ from app.api.routes.treatments import router as treatments_router
 from app.api.routes.users import router as users_router
 from app.core.config import settings
 from app.core.errors import install_error_handlers
+from app.api.routes.dental_chart import router as dental_chart_router
+from app.api.routes.tooth_cases import router as tooth_cases_router
+from app.api.routes.billing import router as billing_router
+from app.api.routes.documents import router as documents_router
+from app.api.routes.images import router as images_router
 
 app = FastAPI(title="Dent-Dungeon API", version="0.1.0")
 
@@ -43,3 +48,9 @@ app.include_router(audit_router, prefix="/api/v1")
 app.include_router(appointments_router, prefix="/api/v1")
 app.include_router(treatments_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(dental_chart_router, prefix="/api/v1")
+app.include_router(tooth_cases_router, prefix="/api/v1")
+app.include_router(documents_router, prefix="/api/v1")
+app.include_router(images_router, prefix="/api/v1")
+app.include_router(billing_router, prefix="/api/v1")
+

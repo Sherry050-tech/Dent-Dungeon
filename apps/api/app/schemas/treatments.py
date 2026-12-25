@@ -17,6 +17,7 @@ class TreatmentCreate(BaseModel):
     catalog_id: UUID
     doctor_id: UUID
     appointment_id: UUID | None = None
+    tooth_case_id: UUID | None = None
     tooth_number: int | None = None
     surfaces: str | None = None
     price: Money | None = None
@@ -51,6 +52,7 @@ class TreatmentCreate(BaseModel):
 class TreatmentUpdate(BaseModel):
     doctor_id: UUID | None = None
     appointment_id: UUID | None = None
+    tooth_case_id: UUID | None = None
     tooth_number: int | None = None
     surfaces: str | None = None
     price: Money | None = None
@@ -90,6 +92,7 @@ class TreatmentOut(BaseModel):
     catalog: CatalogRef
     doctor: DoctorRef
     appointment_id: UUID | None = None
+    tooth_case_id: UUID | None = None
     tooth_number: int | None = None
     surfaces: str | None = None
     status: TreatmentStatus

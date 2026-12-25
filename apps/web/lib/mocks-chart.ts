@@ -195,7 +195,10 @@ export async function mockGetCase(patientId: string, caseId: string): Promise<To
   checkPatient(me.clinic_id, patientId);
   const c = findCase(me.clinic_id, patientId, caseId);
   // Mock shortcut: the real API returns treatments linked to the case; here we use the same tooth.
-  const treatments = (await mockListTreatments(patientId)).filter((t) => t.tooth_number === c.tooth_number);
+  // Same small projection as the real endpoint: id, status, price, tooth_number, surfaces.
+  const treatments = (await mockListTreatments(patientId))
+    .filter((t) => t.tooth_number === c.tooth_number)
+    .map((t) => ({ id: t.id, status: t.status, price: t.net_price, tooth_number: t.tooth_number as number, surfaces: t.surfaces }));
   return {
     ...c,
     chart_entries: entriesOf(me.clinic_id).filter((x) => x.tooth_case_id === c.id).sort(newestFirst),

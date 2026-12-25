@@ -4,7 +4,7 @@
 import { cn } from "@/lib/utils";
 import { ADULT_QUADRANTS } from "@/features/treatments/tooth";
 import { CONDITION_ORDER, CONDITION_STYLES, UNTOUCHED } from "./conditions";
-import { ToothIcon } from "./tooth-icon";
+import { ToothShape } from "./tooth-shape";
 import type { ChartTooth } from "@/types/api";
 
 function Cell({
@@ -33,14 +33,7 @@ function Cell({
         selected ? "border-primary bg-primary/10" : "border-transparent hover:bg-muted"
       )}
     >
-      <ToothIcon
-        tooth={tooth}
-        fills={{
-          B: color, L: color, M: color, D: color, O: color, I: color,
-        }}
-        dashed={style?.dashed}
-        className="w-full max-w-9"
-      />
+      <ToothShape tooth={tooth} fill={color} dashed={style?.dashed} className="w-full max-w-9" />
       <span className="text-[10px] font-medium leading-none tabular-nums sm:text-xs">{tooth}</span>
       <span
         className="h-3 text-[9px] font-semibold leading-3 sm:text-[10px]"

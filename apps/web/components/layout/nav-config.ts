@@ -27,7 +27,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: "Patients", href: "/patients", icon: Users },
   { label: "Appointments", href: "/appointments", icon: CalendarDays },
   { label: "Treatments", href: "/treatment-catalog", icon: Stethoscope },
-  { label: "Billing", href: "/billing", icon: Receipt },
+  { label: "Billing", href: "/billing", icon: Receipt, visible: (u) => can(u, "billing.manage") },
 ];
 
 export const CLINIC_NAV: NavItem[] = [

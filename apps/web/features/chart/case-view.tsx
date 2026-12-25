@@ -45,11 +45,11 @@ function buildTimeline(c: ToothCaseDetail, money: (v: string) => string): Timeli
   for (const t of c.treatments) {
     items.push({
       key: `t-${t.id}`,
-      at: t.performed_at ?? t.created_at,
+      at: c.created_at,
       icon: <Stethoscope className="h-4 w-4" aria-hidden="true" />,
-      title: `${t.catalog.name} (${toothLabel(t.tooth_number, t.surfaces)})`,
-      body: t.notes,
-      meta: `Treatment · ${t.status.replace("_", " ")} · ${money(t.net_price)}`,
+      title: `Treatment on ${toothLabel(t.tooth_number, t.surfaces)}`,
+      body: null,
+      meta: `Treatment · ${t.status.replace("_", " ")} · ${money(t.price)}`,
     });
   }
   for (const i of c.images) {

@@ -1,4 +1,4 @@
-// types/api.ts  (from Part 6 of the updated plan, plus StaffFilters)
+// types/api.ts  (Phases 1 to 3)
 export type Role = "admin" | "doctor" | "receptionist";
 
 export interface User {
@@ -98,8 +98,6 @@ export interface ClinicSettingsPatch {
     working_hours?: Partial<WorkingHours>;
   };
 }
-// APPEND this whole block to the bottom of types/api.ts  (Phase 2 shapes, Part 5 of the plan)
-
 export type Gender = "male" | "female" | "other";
 
 export interface Patient {
@@ -237,8 +235,8 @@ export interface DashboardSummary {
   };
   upcoming_appointments: Appointment[];
   recent_patients: Pick<Patient, "id" | "patient_number" | "first_name" | "last_name" | "created_at">[];
-  revenue: null;
-  outstanding_balance: null;
+  revenue: string | null;
+  outstanding_balance: string | null;
 }
 
 export interface AuditEntry {
@@ -250,8 +248,6 @@ export interface AuditEntry {
   entity_id: string | null;
   details: { fields?: string[]; from?: string; to?: string } | null;
 }
-// APPEND this whole block to the bottom of types/api.ts  (after the F8 block)
-
 export interface AppointmentFilters {
   from?: string; // ISO datetime with zone
   to?: string;
@@ -352,8 +348,6 @@ export interface AuditFilters {
   page?: number;
   limit?: number;
 }
-// APPEND this whole block to the bottom of types/api.ts  (Phase 3: dental chart and tooth cases, Part 3 and 4.1-4.2)
-
 export type ToothCondition =
   | "healthy"
   | "cavity"
@@ -421,9 +415,18 @@ export interface CaseImageRef {
   thumbnail_url?: string | null;
 }
 
+// The case detail endpoint returns a deliberately small treatment projection, not the full PatientTreatment.
+export interface CaseTreatmentRef {
+  id: string;
+  status: string;
+  price: string;
+  tooth_number: number;
+  surfaces: string | null; // canonical string such as "MOD", not an array
+}
+
 export interface ToothCaseDetail extends ToothCase {
   chart_entries: DentalChartEntry[];
-  treatments: PatientTreatment[];
+  treatments: CaseTreatmentRef[];
   images: CaseImageRef[];
 }
 
@@ -445,8 +448,6 @@ export interface ToothCaseFilters {
   tooth_number?: number;
   status?: ToothCaseStatus;
 }
-// APPEND this whole block to the bottom of types/api.ts  (Phase 3: documents and images, Part 3.3, 3.4 and 4.3)
-
 export type DocumentType = "consent_form" | "prescription" | "lab_report" | "referral" | "insurance" | "other";
 
 export interface PatientDocument {
@@ -519,4 +520,82 @@ export interface UpdateImageInput {
   taken_at?: string | null;
   notes?: string | null;
 }
+export type InvoiceStatus = "draft" | "issued" | "partially_paid" | "paid" | "void";
+export type PaymentMethod = "cash" | "card" | "bank_transfer" | "mobile_wallet" | "other";
 
+export interface InvoiceItem {
+  id: string;
+  patient_treatment_id: string | null;
+  description: string;
+  quantity: number;
+  unit_price: string; // money is a string
+  line_total: string;
+}
+
+export interface Payment {
+  id: string;
+  amount: string;
+  method: PaymentMethod;
+  reference: string | null;
+  paid_at: string;
+  received_by: PersonRef | null;
+}
+
+export interface InvoiceListItem {
+  id: string;
+  invoice_number: string; // "INV-2026-000123"
+  patient: PersonRef & { patient_number?: string };
+  status: InvoiceStatus;
+  total: string;
+  paid_amount: string;
+  issued_at: string | null;
+  due_date: string | null; // "2026-12-31"
+  created_at: string;
+}
+
+export interface Invoice extends InvoiceListItem {
+  subtotal: string;
+  discount: string;
+  notes: string | null;
+  void_reason?: string | null;
+  items: InvoiceItem[];
+  payments: Payment[];
+}
+
+export interface CustomInvoiceLine {
+  description: string;
+  quantity: number;
+  unit_price: string;
+}
+
+export interface CreateInvoiceInput {
+  patient_id: string;
+  treatment_ids?: string[];
+  custom_items?: CustomInvoiceLine[];
+  discount?: string;
+  due_date?: string | null;
+  notes?: string | null;
+}
+
+// Editing is allowed while the invoice is a draft only (else 400 INVOICE_LOCKED).
+export interface UpdateInvoiceInput {
+  discount?: string;
+  due_date?: string | null;
+  notes?: string | null;
+}
+
+export interface RecordPaymentInput {
+  amount: string;
+  method: PaymentMethod;
+  reference?: string | null;
+  paid_at?: string; // UTC ISO with Z
+}
+
+export interface InvoiceFilters {
+  status?: InvoiceStatus;
+  patient_id?: string;
+  page?: number;
+  limit?: number;
+}
+
+// Note: treatments have no invoice_id. The link is invoice_items.patient_treatment_id (see InvoiceItem).
