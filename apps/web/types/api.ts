@@ -445,3 +445,78 @@ export interface ToothCaseFilters {
   tooth_number?: number;
   status?: ToothCaseStatus;
 }
+// APPEND this whole block to the bottom of types/api.ts  (Phase 3: documents and images, Part 3.3, 3.4 and 4.3)
+
+export type DocumentType = "consent_form" | "prescription" | "lab_report" | "referral" | "insurance" | "other";
+
+export interface PatientDocument {
+  id: string;
+  patient_id: string;
+  type: DocumentType;
+  title: string;
+  original_filename?: string | null;
+  mime_type: string;
+  size_bytes: number;
+  uploaded_by: PersonRef | null;
+  created_at: string;
+}
+
+export type ImageType =
+  | "xray_periapical"
+  | "xray_bitewing"
+  | "xray_panoramic"
+  | "cbct"
+  | "intraoral_photo"
+  | "extraoral_photo"
+  | "other";
+
+export interface PatientImage {
+  id: string;
+  patient_id: string;
+  tooth_case_id: string | null;
+  image_type: ImageType;
+  tooth_numbers: number[]; // from the patient_image_teeth join table; may be empty
+  taken_at: string | null; // "2026-12-01"
+  notes: string | null;
+  mime_type: string;
+  size_bytes: number;
+  uploaded_by: PersonRef | null;
+  created_at: string;
+}
+
+export interface DocumentFilters {
+  type?: DocumentType;
+  page?: number;
+  limit?: number;
+}
+
+export interface ImageFilters {
+  image_type?: ImageType;
+  tooth_number?: number;
+  page?: number;
+  limit?: number;
+}
+
+export interface UploadDocumentInput {
+  file: File;
+  type: DocumentType;
+  title: string;
+}
+
+export interface UploadImageInput {
+  file: File;
+  image_type: ImageType;
+  tooth_numbers: number[];
+  tooth_case_id?: string | null;
+  taken_at?: string | null;
+  notes?: string | null;
+}
+
+export interface UpdateImageInput {
+  image_type?: ImageType;
+  tooth_numbers?: number[];
+  tooth_case_id?: string | null;
+  taken_at?: string | null;
+  notes?: string | null;
+}
+

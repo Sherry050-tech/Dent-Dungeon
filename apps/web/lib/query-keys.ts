@@ -35,4 +35,11 @@ export const queryKeys = {
     ["tooth-cases", patientId, filters] as const,
   toothCase: (patientId: string, caseId: string) =>
     ["tooth-case", patientId, caseId] as const,
+
+  // Phase 3: documents and images
+  documents: (patientId: string, filters: object = {}) => ["documents", patientId, filters] as const,
+  documentsAll: (patientId: string) => ["documents", patientId] as const,
+  images: (patientId: string, filters: object = {}) => ["images", patientId, filters] as const,
+  imagesAll: (patientId: string) => ["images", patientId] as const,
+  imageBlob: (imageId: string) => ["image-blob", imageId] as const,
 };

@@ -15,6 +15,7 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { useClinicFormat } from "@/features/settings/hooks";
 import { can } from "@/lib/permissions";
 import { queryKeys } from "@/lib/query-keys";
+import { ToothImages } from "@/features/files/tooth-images";
 import { listToothCases } from "./api";
 import { CaseDialog } from "./case-dialog";
 import { CaseStatusBadge, isCaseLocked } from "./case-status";
@@ -147,7 +148,7 @@ export function ToothPanel({
                 )}
               </section>
 
-              {/* F19 adds the tooth's tagged image thumbnails right here, above the history. */}
+              <ToothImages patientId={patientId} tooth={tooth} />
 
               <section aria-label="History">
                 <h3 className="mb-2 text-sm font-semibold">History</h3>

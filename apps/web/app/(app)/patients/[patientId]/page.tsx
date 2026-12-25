@@ -14,6 +14,8 @@ import { OverviewTab } from "@/features/patients/overview-tab";
 import { PatientFormSheet } from "@/features/patients/patient-form-sheet";
 import { getPatientSummary } from "@/features/patients/api";
 import { ChartTab } from "@/features/chart/chart-tab";
+import { DocumentsTab } from "@/features/files/documents-tab";
+import { ImagesTab } from "@/features/files/images-tab";
 import { TreatmentsTab } from "@/features/treatments/treatments-tab";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,6 +32,8 @@ const TABS = [
   { key: "chart", label: "Dental chart" },
   { key: "appointments", label: "Appointments" },
   { key: "treatments", label: "Treatments" },
+  { key: "images", label: "Images" },
+  { key: "documents", label: "Documents" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -136,6 +140,8 @@ function ProfileScreen() {
         <PatientAppointmentsTab patientId={p.id} onBook={() => router.push(`/appointments?patient=${p.id}`)} />
       )}
       {tab === "treatments" && <TreatmentsTab patientId={p.id} />}
+      {tab === "images" && <ImagesTab patientId={p.id} />}
+      {tab === "documents" && <DocumentsTab patientId={p.id} />}
 
       <PatientFormSheet open={editOpen} onOpenChange={setEditOpen} patientId={p.id} />
       <DeletePatientDialog open={deleteOpen} onOpenChange={setDeleteOpen} patientId={p.id} name={name} />
