@@ -14,9 +14,10 @@ import { ChartGrid, ChartLegend } from "./chart-grid";
 import { useDentalChart } from "./hooks";
 import { ToothPanel } from "./tooth-panel";
 
-export function ChartTab({ patientId }: { patientId: string }) {
+// initialTooth lets a link (for example an AI source chip) open the chart with a tooth already selected.
+export function ChartTab({ patientId, initialTooth = null }: { patientId: string; initialTooth?: number | null }) {
   const fmt = useClinicFormat();
-  const [tooth, setTooth] = useState<number | null>(null);
+  const [tooth, setTooth] = useState<number | null>(initialTooth);
   const chart = useDentalChart(patientId);
   const cases = useQuery({
     queryKey: queryKeys.toothCases(patientId),

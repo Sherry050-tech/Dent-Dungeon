@@ -14,6 +14,7 @@ import { OverviewTab } from "@/features/patients/overview-tab";
 import { PatientFormSheet } from "@/features/patients/patient-form-sheet";
 import { getPatientSummary } from "@/features/patients/api";
 import { ChartTab } from "@/features/chart/chart-tab";
+import { AiTab } from "@/features/ai/ai-tab";
 import { BillingTab } from "@/features/billing/billing-tab";
 import { DocumentsTab } from "@/features/files/documents-tab";
 import { ImagesTab } from "@/features/files/images-tab";
@@ -36,6 +37,7 @@ const TABS = [
   { key: "images", label: "Images" },
   { key: "documents", label: "Documents" },
   { key: "billing", label: "Billing" },
+  { key: "ai", label: "AI assistant" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -48,7 +50,9 @@ function ProfileScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // Doctors cannot see invoices (admin and receptionist only), so they get no Billing tab.
-  const tabs = TABS.filter((t) => t.key !== "billing" || can(user, "billing.manage"));
+  const tabs = TABS.filter(
+    (t) => (t.key !== "billing" || can(user, "billing.manage")) && (t.key !== "ai" || can(user, "ai.use"))
+  );
   const tabParam = search.get("tab");
   const tab: TabKey = tabs.some((t) => t.key === tabParam) ? (tabParam as TabKey) : "overview";
 
@@ -139,13 +143,14 @@ function ProfileScreen() {
       </div>
 
       {tab === "overview" && <OverviewTab summary={q.data} />}
-      {tab === "chart" && <ChartTab patientId={p.id} />}
+      {tab === "chart" && <ChartTab patientId={p.id} initialTooth={Number(search.get("tooth")) || null} />}
       {tab === "appointments" && (
         <PatientAppointmentsTab patientId={p.id} onBook={() => router.push(`/appointments?patient=${p.id}`)} />
       )}
       {tab === "treatments" && <TreatmentsTab patientId={p.id} />}
       {tab === "images" && <ImagesTab patientId={p.id} />}
       {tab === "documents" && <DocumentsTab patientId={p.id} />}
+      {tab === "ai" && <AiTab patientId={p.id} />}
       {tab === "billing" && <BillingTab patient={{ id: p.id, first_name: p.first_name, last_name: p.last_name, patient_number: p.patient_number }} />}
 
       <PatientFormSheet open={editOpen} onOpenChange={setEditOpen} patientId={p.id} />

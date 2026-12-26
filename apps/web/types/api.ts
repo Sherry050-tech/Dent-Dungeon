@@ -597,5 +597,41 @@ export interface InvoiceFilters {
   page?: number;
   limit?: number;
 }
+// APPEND this whole block to the bottom of types/api.ts  (Phase 4: AI assistant)
+
+export type AiRole = "user" | "assistant" | "system";
+
+export interface AiConversation {
+  id: string;
+  patient_id: string;
+  title: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// One citation under an assistant answer. Shape is an assumption to confirm with the backend (source_ref).
+export type AiSourceKind = "document" | "chart_entry" | "treatment" | "tooth_case";
+
+export interface AiSource {
+  kind: AiSourceKind;
+  id: string; // document id, chart entry id, treatment id or case id
+  label: string; // "Lab report, p.2" or "Tooth 36 finding, 2026-10-02"
+  page?: number | null;
+  tooth_number?: number | null;
+  case_id?: string | null;
+}
+
+export interface AiMessage {
+  id: string;
+  conversation_id: string;
+  role: AiRole;
+  content: string;
+  sources: AiSource[];
+  created_at: string;
+}
+
+export type IndexStatus = "pending" | "indexed" | "failed";
+// Also add this optional field to the existing PatientDocument interface:
+//   index_status?: IndexStatus;
 
 // Note: treatments have no invoice_id. The link is invoice_items.patient_treatment_id (see InvoiceItem).

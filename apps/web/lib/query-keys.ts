@@ -1,4 +1,4 @@
-// lib/query-keys.ts  (Phase 1 + 2 + 3, complete)
+// lib/query-keys.ts  (Phase 1 to 4, complete)
 // All TanStack Query keys live here. After a mutation, invalidate the matching key.
 import type { PatientFilters, StaffFilters } from "@/types/api";
 
@@ -41,6 +41,9 @@ export const queryKeys = {
   documentsAll: (patientId: string) => ["documents", patientId] as const,
   images: (patientId: string, filters: object = {}) => ["images", patientId, filters] as const,
   imagesAll: (patientId: string) => ["images", patientId] as const,
+  // Phase 4: AI assistant
+  aiConversations: (patientId: string) => ["ai", "conversations", patientId] as const,
+  aiMessages: (conversationId: string) => ["ai", "messages", conversationId] as const,
   imageBlob: (imageId: string) => ["image-blob", imageId] as const,
 
   // Phase 3: billing
