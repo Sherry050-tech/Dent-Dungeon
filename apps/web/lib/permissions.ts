@@ -1,4 +1,4 @@
-// lib/permissions.ts  (Phase 2 + 3)
+// lib/permissions.ts  (Phase 2 + 3 + 4)
 import type { User } from "@/types/api";
 
 export type Action =
@@ -13,7 +13,10 @@ export type Action =
   | "images.write"
   | "files.delete"
   | "billing.manage"
-  | "billing.void";
+  | "billing.void"
+  | "ai.use"
+  | "ai.delete"
+  | "documents.reindex";
 
 // Mirrors the backend. The server enforces it too; this only decides what the UI shows.
 export function can(user: User | null | undefined, action: Action): boolean {
@@ -26,10 +29,12 @@ export function can(user: User | null | undefined, action: Action): boolean {
     case "audit.view":
     case "files.delete": // delete documents and images
     case "billing.void":
+    case "ai.delete": // delete AI conversations
+    case "documents.reindex": // retry a failed document index
       return user.role === "admin";
     case "treatments.write":
     case "chart.write":
-      // admin, doctor, or anyone flagged as a practitioner. Receptionists are read only.
+    case "ai.use": // AI assistant: admin, doctor or practitioner. Receptionists get no access.
       return user.role === "admin" || user.role === "doctor" || user.is_practitioner;
     case "cases.write":
     case "images.write": // upload and edit images: admin, doctor

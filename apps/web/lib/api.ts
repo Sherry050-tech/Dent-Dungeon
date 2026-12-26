@@ -1,4 +1,4 @@
-// lib/api.ts  (Phase 3: multipart uploads and authenticated file downloads)
+// lib/api.ts  (Phase 4: adds apiRequest for streaming responses)
 import { tokens } from "./tokens";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL!;
@@ -92,4 +92,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 export async function apiBlob(path: string): Promise<Blob> {
   const res = await request(path, { headers: { Accept: "*/*" } });
   return res.blob();
+}
+
+// Raw authenticated request (same token refresh as api()), for responses that are read as a stream (SSE).
+export function apiRequest(path: string, init: RequestInit = {}): Promise<Response> {
+  return request(path, init);
 }
